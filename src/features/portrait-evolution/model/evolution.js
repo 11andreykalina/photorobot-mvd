@@ -9,12 +9,50 @@
   let generation = 1;
   let candidates = [];
   let selectedCandidates = new Set();
+  let database = [];
 
   function randomItem(items) {
     return items[Math.floor(Math.random() * items.length)];
   }
 
+  function makeFromDatabase(index) {
+    if (database.length) {
+      return {
+        id: String(database[index % database.length].id),
+        values: database[index % database.length]
+      };
+    }
+    return null;
+  }
+
+  function breedCandidate(index) {
+    const selected = candidates.filter((candidate) => selectedCandidates.has(candidate.id));
+    if (!selected.length) return makeFromDatabase(generation * 100 + index);
+
+    const parent = selected[index % selected.length].values;
+    const fallback = makeFromDatabase(generation * 100 + index)?.values || catalog.defaults;
+    const keys = [
+      "face", "age", "tone", "chin", "hair", "hairColor", "brows",
+      "eyes", "nose", "mouth", "facialHair", "glasses", "mark"
+    ];
+    const values = { ...fallback };
+    keys.forEach((key) => {
+      values[key] = Math.random() < 0.72
+        ? parent[key]
+        : (fallback[key] ?? catalog.defaults[key]);
+    });
+    if (keyError(values)) return makeFromDatabase(generation * 100 + index);
+    return { id: "bred-" + generation + "-" + index + "-" + Date.now(), values };
+  }
+
+  function keyError(values) {
+    return !values.face || !values.eyes || !values.nose || !values.hair;
+  }
+
   function makeCandidate(seed) {
+    const dbCandidate = makeFromDatabase(seed);
+    if (dbCandidate) return dbCandidate;
+
     const source = {
       ...catalog.defaults,
       face: randomItem(Object.keys(catalog.faceShapes)),
@@ -58,7 +96,9 @@
     candidates = [];
     selectedCandidates.clear();
     for (let index = 0; index < 12; index++) {
-      candidates.push(makeCandidate(generation + index));
+      candidates.push(generation === 1
+        ? makeCandidate(generation * 100 + index)
+        : breedCandidate(index));
     }
     renderCandidates();
   }
@@ -99,7 +139,7 @@
     document.getElementById("preview-title").textContent = evolution ? "Целостный отбор лиц" : "Предварительный просмотр";
   }
 
-  function init() {
+  async function init() {
     document.getElementById("mode-compose").addEventListener("click", () => setMode("compose"));
     document.getElementById("mode-evolve").addEventListener("click", () => setMode("evolve"));
     evolveButton.addEventListener("click", () => {
@@ -108,6 +148,14 @@
       generateCandidates();
       window.PortraitExport.report("Создано следующее поколение на основе выбранных лиц.", false);
     });
+    try {
+      const response = await fetch("./src/entities/portrait/assets/database.json");
+      if (!response.ok) throw new Error("Database HTTP " + response.status);
+      const rows = await response.json();
+      if (Array.isArray(rows) && rows.length === 2000) database = rows;
+    } catch (error) {
+      console.warn("Portrait database unavailable, using generated fallback.", error);
+    }
     generateCandidates();
   }
 
