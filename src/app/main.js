@@ -27,4 +27,5 @@
   });
 
   updatePortrait();
+  window.PortraitEvolution.init();
 })();

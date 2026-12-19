@@ -9,6 +9,7 @@
   <script defer src="./src/entities/portrait/catalog.js"></script>
   <script defer src="./src/entities/portrait/renderer.js"></script>
   <script defer src="./src/shared/export/portrait-export.js"></script>
+  <script defer src="./src/features/portrait-evolution/model/evolution.js"></script>
   <script defer src="./src/app/main.js"></script>
 </head>
 <body>
@@ -205,6 +206,10 @@
             <p class="eyebrow">ЭСКИЗ · ГРАФИТОВЫЙ СТИЛЬ</p>
             <h2 id="preview-title">Предварительный просмотр</h2>
           </div>
+          <div class="canvas-mode" role="tablist" aria-label="Режим работы">
+            <button class="mode-button active" id="mode-compose" type="button" role="tab" aria-selected="true">Конструктор</button>
+            <button class="mode-button" id="mode-evolve" type="button" role="tab" aria-selected="false">Отбор лиц</button>
+          </div>
           <div class="canvas-tools" aria-label="Действия с портретом">
             <button class="icon-button" id="save-svg" type="button" title="Скачать векторный файл" aria-label="Скачать SVG">
               <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 2.8h7l3 3v11.4H5V2.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 2.8v3.4h3M7.3 10h5.4M7.3 13h5.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
@@ -277,6 +282,23 @@
             </svg>
           </div>
         </div>
+
+        <section class="evolution-view" id="evolution-view" hidden aria-label="Эволюционный отбор лиц">
+          <div class="evolution-heading">
+            <div>
+              <p class="eyebrow">ЭВОЛЮЦИЯ ПОРТРЕТА</p>
+              <h2>Выберите наиболее похожие лица</h2>
+            </div>
+            <span class="generation-label" id="generation-label">ПОКОЛЕНИЕ 1</span>
+          </div>
+          <div class="candidate-grid" id="candidate-grid"></div>
+          <div class="evolution-footer">
+            <p id="selection-count">Выбрано лиц: 0</p>
+            <button class="button button-primary" id="evolve" type="button" disabled>
+              Создать следующее поколение
+            </button>
+          </div>
+        </section>
 
         <div class="canvas-footer">
           <span class="status-text" id="status" role="status" aria-live="polite">Изменения применяются сразу</span>
